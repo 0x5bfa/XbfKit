@@ -118,6 +118,12 @@ internal sealed class XbfTrustedSchema
             return false;
         }
 
+        return TryGetPropertyIdOnType(typeId, propertyName, out id);
+    }
+
+    /// <summary>Finds a trusted property by declaring type id, walking the base chain.</summary>
+    internal bool TryGetPropertyIdOnType(ushort typeId, string propertyName, out ushort id)
+    {
         while (typeId != 0)
         {
             if (_propertyIds.TryGetValue((typeId, propertyName), out id))
@@ -135,8 +141,35 @@ internal sealed class XbfTrustedSchema
         }
 
         id = 0;
-
         return false;
+    }
+
+    /// <summary>Finds a trusted type by its fully qualified name only.</summary>
+    internal bool TryGetTypeIdByFullName(string fullName, out ushort id)
+    {
+        foreach ((ushort key, XbfTrustedType type) in _types)
+        {
+            if (type.FullName == fullName)
+            {
+                id = key;
+                return true;
+            }
+        }
+
+        id = 0;
+        return false;
+    }
+
+    /// <summary>Enumerates trusted types with a given simple name.</summary>
+    internal IEnumerable<ushort> GetTypeIdsByName(string name)
+    {
+        foreach ((ushort key, XbfTrustedType type) in _types)
+        {
+            if (type.Name == name)
+            {
+                yield return key;
+            }
+        }
     }
 
     /// <summary>Formats a trusted enum value, including valid flags combinations.</summary>
