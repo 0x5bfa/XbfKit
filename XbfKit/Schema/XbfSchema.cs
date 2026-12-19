@@ -118,6 +118,53 @@ internal sealed class XbfTrustedSchema
             return false;
         }
 
+        return TryGetPropertyIdOnType(typeId, propertyName, out id);
+    }
+
+    /// <summary>Gets whether the trusted type is an enum with known values.</summary>
+    internal bool IsEnum(int typeId) => typeId is > 0 and <= ushort.MaxValue && _enumValues.ContainsKey((ushort)typeId);
+
+    /// <summary>Parses an enum value by name (case-insensitive), number, or comma-separated flags.</summary>
+    internal bool TryParseEnum(int typeId, string text, out uint value)
+    {
+        value = 0;
+        if (!_enumValues.TryGetValue((ushort)typeId, out IReadOnlyDictionary<int, string>? values))
+        {
+            return false;
+        }
+
+        foreach (string raw in text.Split(','))
+        {
+            string part = raw.Trim();
+            if (int.TryParse(part, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int number))
+            {
+                value |= (uint)number;
+                continue;
+            }
+
+            bool found = false;
+            foreach ((int v, string n) in values)
+            {
+                if (string.Equals(n, part, StringComparison.OrdinalIgnoreCase))
+                {
+                    value |= (uint)v;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Finds a trusted property by declaring type id, walking the base chain.</summary>
+    internal bool TryGetPropertyIdOnType(ushort typeId, string propertyName, out ushort id)
+    {
         while (typeId != 0)
         {
             if (_propertyIds.TryGetValue((typeId, propertyName), out id))
@@ -135,8 +182,35 @@ internal sealed class XbfTrustedSchema
         }
 
         id = 0;
-
         return false;
+    }
+
+    /// <summary>Finds a trusted type by its fully qualified name only.</summary>
+    internal bool TryGetTypeIdByFullName(string fullName, out ushort id)
+    {
+        foreach ((ushort key, XbfTrustedType type) in _types)
+        {
+            if (type.FullName == fullName)
+            {
+                id = key;
+                return true;
+            }
+        }
+
+        id = 0;
+        return false;
+    }
+
+    /// <summary>Enumerates trusted types with a given simple name.</summary>
+    internal IEnumerable<ushort> GetTypeIdsByName(string name)
+    {
+        foreach ((ushort key, XbfTrustedType type) in _types)
+        {
+            if (type.Name == name)
+            {
+                yield return key;
+            }
+        }
     }
 
     /// <summary>Formats a trusted enum value, including valid flags combinations.</summary>

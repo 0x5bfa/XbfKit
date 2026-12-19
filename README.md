@@ -49,6 +49,18 @@ using FileStream output = File.Create("Page.copy.xbf");
 XbfDocumentWriter.Write(document, output);
 ```
 
+To produce XBF 2.1 in the same layout as the Windows SDK's `genxbf.dll` (WUX), use
+`GenXbfCompiler`. It takes the XAML that the markup compiler passes to GenXbf,
+the original source file for the header checksum, and a provider that describes
+app and library types:
+
+```csharp
+using XbfKit.Compilation.GenXbf;
+
+using FileStream output = File.Create("Page.xbf");
+GenXbfCompiler.Compile(File.ReadAllText("obj/Page.xaml"), File.ReadAllBytes("Page.xaml"), provider, output);
+```
+
 The supported format and dialect combinations are:
 
 - XBF1 with `XbfDialect.WUX`
