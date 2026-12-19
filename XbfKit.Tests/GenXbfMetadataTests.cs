@@ -102,7 +102,6 @@ public sealed class GenXbfMetadataTests
         IGenXbfMemberInfo? Member = null) : IGenXbfTypeInfo
     {
         public string? ContentPropertyName => Member?.Name;
-        public bool IsCollection => false;
         public bool IsDictionary => false;
 
         public IGenXbfMemberInfo? GetMember(string name) => Member?.Name == name ? Member : null;

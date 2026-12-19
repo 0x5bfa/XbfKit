@@ -14,9 +14,6 @@ public interface IGenXbfTypeInfo
     /// <summary>Gets the name of the content property declared on this type itself, or <see langword="null"/>.</summary>
     string? ContentPropertyName { get; }
 
-    /// <summary>Gets whether the type is a collection.</summary>
-    bool IsCollection { get; }
-
     /// <summary>Gets whether the type is a dictionary.</summary>
     bool IsDictionary { get; }
 
@@ -82,10 +79,11 @@ internal sealed class GenXbfTypeSystem
         TDpProxy = 50, TDouble = 52, TGridLength = 65, TInt32 = 76, TLength = 80, TString = 113, TStyle = 114,
         TThickness = 124, TVisualState = 137, TVisualStateGroup = 138, TControlTemplate = 191, TDataTemplate = 194,
         TKeyTime = 228, TSetter = 263, TResourceDictionary = 371, TStoryboard = 393, TTemplateBinding = 272,
-        TBinding = 564, TVisualTransition = 140;
+        TBinding = 564, TVisualTransition = 140, TFrameworkTemplate = 61;
 
     internal const ushort PSetterValue = 475, PSetterProperty = 474, PSetterTarget = 1562, PStyleTargetType = 247,
-        PStyleBasedOn = 244, PTemplate = 117, PVisualStateGroups = 326;
+        PStyleBasedOn = 244, PTemplate = 117, PVisualStateGroups = 326,
+        PVisualStateSetters = 1558, PTemplateBindingProperty = 481;
 
     private static readonly Dictionary<string, string> ContentProperties = new(StringComparer.Ordinal)
     {
@@ -328,26 +326,6 @@ internal sealed class GenXbfTypeSystem
         for (XType? c = from; c is not null; c = c.Base)
         {
             if (ReferenceEquals(c, to) || (!c.IsCustom && !to.IsCustom && c.Id == to.Id))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public bool IsCollectionOrDictionary(XType t)
-    {
-        for (XType? c = t; c is not null; c = c.Base)
-        {
-            if (c.IsCustom)
-            {
-                if (c.Info!.IsCollection || c.Info.IsDictionary)
-                {
-                    return true;
-                }
-            }
-            else if ((_schema.GetType(c.Id)!.Value.Flags & (XbfTrustedTypeFlags.IsCollection | XbfTrustedTypeFlags.IsDictionary)) != 0)
             {
                 return true;
             }
